@@ -30,7 +30,7 @@ void Suspect::answerQuestion(int question) {
         cout << "\n" << name << ": "
              << responses[question - 1] << endl;
 
-        if (questionsAsked >= 3) {
+        if (questionsAsked == 3) {
             if (name == "Victor Hale") {
                 cout << "\nVictor: I've answered enough questions. "
                      << "Do you really not have anything better to do?" << endl;
