@@ -48,6 +48,37 @@ void Suspect::answerQuestion(int question) {
     }
 }
 
+void Suspect::askFollowUp(int question) {
+
+    if (name == "Marcus Reed") {
+
+        if (question == 1) {
+            cout << "\nMarcus: The footage disappeared for a few minutes. "
+                 << "I checked the system, but I couldn't restore it." << endl;
+        }
+        else if (question == 2) {
+            cout << "\nMarcus: Daniel had access to the control room. "
+                 << "He said he needed to inspect the security panel." << endl;
+        }
+    }
+
+    else if (name == "Daniel Brooks") {
+
+        if (question == 1) {
+            cout << "\nDaniel: I was authorized to access the security panel. "
+                 << "That doesn't mean I did anything wrong." << endl;
+        }
+        else if (question == 2) {
+            cout << "\nDaniel: I don't know anything about missing footage. "
+                 << "You should ask Marcus about the cameras." << endl;
+        }
+    }
+
+    else {
+        cout << "\nThis suspect has no additional questions available." << endl;
+    }
+}
+
 string Suspect::getName() {
     return name;
 }
