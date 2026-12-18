@@ -14,6 +14,7 @@ private:
     string description;
     string alibi;
     vector<string> responses;
+    int questionsAsked;
 
 public:
     Suspect(string n, string o, string d, string a,
