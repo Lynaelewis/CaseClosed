@@ -23,6 +23,7 @@ public:
     void displaySuspect();
     void introduceSuspect();
     void answerQuestion(int question);
+    void askFollowUp(int question);
 
     string getName();
 };
