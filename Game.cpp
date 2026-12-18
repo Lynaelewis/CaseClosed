@@ -76,11 +76,16 @@ void Game::showInstructions(){clearScreen();heading("DETECTIVE HANDBOOK");cout<<
 void Game::showCredits(){clearScreen();heading("BEHIND THE MYSTERY");cout<<"Lynae Lewis - Systems Architect\nMaham - Developer\nAkhari - Developer\nAlexandria - Developer\n\nUniversity of Connecticut | CSE 3150 | Fall 2026\nSpecial thanks to Professor Song Han.\n"<<GOLD<<"No pointers were harmed in the making of this game. Probably.\n"<<RESET;pause();}
 void Game::showSecretFile(){clearScreen();heading("CLASSIFIED: THE CSE 3150 FILES");cout<<GREEN;typeText("[OK] Secret file unlocked...");cout<<RESET<<"Primary suspects:\n  - Dangling pointers\n  - Memory leaks\n  - Segmentation faults\n  - That one missing semicolon\n\n"<<GOLD<<"To Professor Han and the Fall 2026 class:\n"<<RESET;typeText("Thanks for the memories.");typeText("Even the dynamically allocated ones.");pause();}
 void Game::displayInvestigationMenu(){heading("INVESTIGATION / Detective "+detectiveName);option(1,"Interview Suspects");option(2,"Investigate Locations");option(3,"Review Evidence");option(4,"Make an Accusation");option(5,"Return to Main Menu");}
-void Game::startGame(){clearScreen();if(!identifyDetective())return;investigating=true;showIntroduction();while(running&&investigating){displayInvestigationMenu();switch(getChoice(1,5)){case 1:interviewSuspects();break;case 2:investigateLocations();break;case 3:reviewEvidence();break;case 4:makeAccusation();break;case 5:investigating=false;break;case -1:investigating=false;running=false;break;}}}
-// Integration points: replace these bodies with teammates' actual interfaces.
-void Game::interviewSuspects() {
-    cout<<"\nOpening suspect interviews...\n";
-    vector<Suspect> suspects = {
+void Game::startGame(){clearScreen();if(!identifyDetective())return;
+    // Each new case starts with clean investigation state.
+    initializeSuspects();
+    locations = createLocations();
+    collectedEvidence = EvidenceList{};
+    investigation = Investigation{};
+    investigating=true;showIntroduction();while(running&&investigating){displayInvestigationMenu();switch(getChoice(1,5)){case 1:interviewSuspects();break;case 2:investigateLocations();break;case 3:reviewEvidence();break;case 4:makeAccusation();break;case 5:investigating=false;break;case -1:investigating=false;running=false;break;}}}
+// Build the suspect roster once per case, preserving interview progress.
+void Game::initializeSuspects() {
+    suspects = {
     
         // SUSPECT 1: VICTOR HALE
         Suspect("Victor Hale", "Gallery Owner",
@@ -133,53 +138,92 @@ void Game::interviewSuspects() {
             })
     };
 
-    while (true) {
+}
 
+void Game::interviewSuspects() {
+    while (running && investigating) {
         cout << "\n__________SUSPECT INTERVIEWS__________\n";
-
-        for (int i = 0; i < static_cast<int>(suspects.size()); i++) {
-            cout << i + 1 << ". " << suspects[i].getName() << endl;
+        for (size_t i = 0; i < suspects.size(); ++i) {
+            cout << i + 1 << ". " << suspects[i].getName() << '\n';
         }
+        const int back = static_cast<int>(suspects.size()) + 1;
+        cout << back << ". Return to Investigation Menu\n";
 
-        cout << "6. Return to Investigation Menu\n";
-
-        int choice = getChoice(1, 6);
-
-        if (choice == -1 || choice == 6) {
-            break;
+        int choice = getChoice(1, back);
+        if (choice == -1) {
+            running = investigating = false;
+            return;
         }
+        if (choice == back) return;
 
         Suspect& selected = suspects[choice - 1];
-
         selected.displaySuspect();
         selected.introduceSuspect();
+        investigation.markSuspectInterviewed(selected.getName());
 
         while (true) {
-            cout << "\n1. Ask about the diamond";
-            cout << "\n2. Ask about the security system";
-            cout << "\n3. Ask about the night of the theft";
-            cout << "\n4. Ask a follow-up question";
-            cout << "\n5. End interview";
-            
+            cout << "\n1. Ask about the diamond"
+                 << "\n2. Ask about the security system"
+                 << "\n3. Ask about the night of the theft"
+                 << "\n4. Ask a follow-up question"
+                 << "\n5. End interview\n";
 
             int question = getChoice(1, 5);
-
-            if (question >= 1 && question <= 3) {
-                suspects[choice - 1].answerQuestion(question);
+            if (question == -1) {
+                running = investigating = false;
+                return;
             }
-            else if (question == 4) {
-                cout << "\nFOLLOW-UP QUESTIONS";
-                cout << "\n1. Ask about the missing camera footage";
-                cout << "\n2. Ask about Daniel's access to the control room";
+            if (question == 5) break;
 
-                int followUp = getChoice(1, 2);
-
-                suspects[choice - 1].askFollowUp(followUp);
+            if (question <= 3) {
+                selected.answerQuestion(question);
+            } else {
+                cout << "\nFOLLOW-UP QUESTIONS"
+                     << "\n1. Ask about the missing camera footage"
+                     << "\n2. Ask about Daniel's access to the control room"
+                     << "\n3. Return to interview\n";
+                int followUp = getChoice(1, 3);
+                if (followUp == -1) {
+                    running = investigating = false;
+                    return;
+                }
+                if (followUp != 3) selected.askFollowUp(followUp);
             }
+        }
     }
 }
 
-void Game::investigateLocations(){cout<<"\nOpening available locations...\n";}
-void Game::reviewEvidence(){cout<<"\nOpening collected evidence...\n";}
-void Game::makeAccusation(){cout<<"\nAre you ready to make your accusation?\n";option(1,"Yes");option(2,"Not yet");int choice=getChoice(1,2);if(choice==1){cout<<"Opening final accusation system...\n"; // End investigation only after teammate's accusation completes.
-}else if(choice==-1){running=false;investigating=false;}}
+void Game::investigateLocations() {
+    exploreLocations(locations, collectedEvidence);
+
+    // Copy newly discovered clues into the resolution system.
+    // Both classes prevent duplicate evidence.
+    for (const Evidence& clue : collectedEvidence.getItems()) {
+        investigation.addClue(clue.getName() + ": " + clue.getDescription());
+    }
+    if (cin.eof()) running = investigating = false;
+}
+
+void Game::reviewEvidence() {
+    investigation.reviewEvidence();
+}
+
+void Game::makeAccusation() {
+    cout << "\nAre you ready to make your accusation?\n";
+    option(1, "Yes");
+    option(2, "Not yet");
+    int choice = getChoice(1, 2);
+    if (choice == -1) {
+        running = investigating = false;
+        return;
+    }
+    if (choice != 1) return;
+    if (!investigation.makeAccusation()) {
+        if (cin.eof()) running = investigating = false;
+        return;
+    }
+    investigation.checkAccusation();
+    investigation.displayEnding();
+    investigating = false;
+    pause();
+}

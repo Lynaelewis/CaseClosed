@@ -1,22 +1,20 @@
 #include "Location.h"
 
 #include <iostream>
-#include <limits>
+#include <sstream>
 
 // Asks for a number from 0 to max, and repeats until it gets one.
 // "static" keeps this function private to this file.
 static int readChoice(int max) {
-    int choice;
     while (true) {
         std::cout << "> ";
-        bool isNumber = static_cast<bool>(std::cin >> choice);
-        if (std::cin.eof()) {
-            return 0;  // no more input, so treat it as "go back"
-        }
-        std::cin.clear();
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-
-        if (isNumber && choice >= 0 && choice <= max) {
+        std::string line;
+        if (!std::getline(std::cin, line)) return 0;
+        std::istringstream input(line);
+        int choice;
+        char extra;
+        if (input >> choice && !(input >> extra) &&
+            choice >= 0 && choice <= max) {
             return choice;
         }
         std::cout << "Please enter a number from 0 to " << max << ".\n";

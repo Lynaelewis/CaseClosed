@@ -36,7 +36,7 @@ public:
     void displaySuspects();
 
     // Allow player to make final accusation
-    void makeAccusation();
+    bool makeAccusation();  // false for invalid input or cancellation
 
     // Check whether accusation is correct
     bool checkAccusation();

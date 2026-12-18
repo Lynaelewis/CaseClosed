@@ -1,4 +1,5 @@
 #include "Suspect.h"
+#include <iostream>
 
 Suspect::Suspect(string n, string o, string d, string a,
                  vector<string> r) {
@@ -79,7 +80,7 @@ void Suspect::askFollowUp(int question) {
     }
 }
 
-string Suspect::getName() {
+string Suspect::getName() const {
     return name;
 }
 

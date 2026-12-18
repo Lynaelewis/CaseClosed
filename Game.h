@@ -1,11 +1,19 @@
 #ifndef GAME_H
 #define GAME_H
 #include <string>
+#include "Suspect.h"
+#include "Location.h"
+#include "Investigation.h"
 class Game {
 private:
     bool running = true;
     bool investigating = false;
     std::string detectiveName;
+    std::vector<Suspect> suspects;
+    std::vector<Location> locations;
+    EvidenceList collectedEvidence;
+    Investigation investigation;
+    void initializeSuspects();
     void displayMenu();
     void displayInvestigationMenu();
     void showInstructions();

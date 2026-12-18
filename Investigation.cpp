@@ -1,5 +1,6 @@
 
 #include "Investigation.h"
+#include <sstream>
 
 using namespace std;
 
@@ -49,7 +50,7 @@ void Investigation::reviewEvidence() {
         cout << "You have not collected any clues yet.\n";
     }
     else {
-        for (int i = 0; i < collectedClues.size(); i++) {
+        for (size_t i = 0; i < collectedClues.size(); i++) {
             cout << i + 1 << ". " << collectedClues[i] << endl;
         }
     }
@@ -60,7 +61,7 @@ void Investigation::reviewEvidence() {
         cout << "You have not interviewed anyone yet.\n";
     }
     else {
-        for (int i = 0; i < interviewedSuspects.size(); i++) {
+        for (size_t i = 0; i < interviewedSuspects.size(); i++) {
             cout << i + 1 << ". "
                  << interviewedSuspects[i] << endl;
         }
@@ -73,35 +74,35 @@ void Investigation::reviewEvidence() {
 void Investigation::displaySuspects() {
     cout << "\n========== POSSIBLE SUSPECTS ==========\n";
 
-    for (int i = 0; i < suspects.size(); i++) {
+    for (size_t i = 0; i < suspects.size(); i++) {
         cout << i + 1 << ". " << suspects[i] << endl;
     }
 }
 
 // Allow player to make accusation
-void Investigation::makeAccusation() {
+bool Investigation::makeAccusation() {
     displaySuspects();
 
-    int choice;
-
     cout << "\nWho do you accuse of stealing the diamond?\n";
-    cout << "Enter a number (1-5): ";
+    cout << "Enter a number (1-5), or 0 to cancel: ";
 
-    if (!(cin >> choice)) {
-        cin.clear();
-        cin.ignore(10000, '\n');
-        cout << "Invalid input. Please try again.\n";
-        return;
-    }
+    string line;
+    if (!getline(cin, line)) return false;
+    istringstream input(line);
+    int choice;
+    char extra;
 
-    if (choice < 1 || choice > 5) {
-        cout << "Invalid suspect selection.\n";
-        return;
+    if (!(input >> choice) || (input >> extra) || choice < 0 ||
+        choice > static_cast<int>(suspects.size())) {
+        cout << "Invalid suspect selection. Please try again.\n";
+        return false;
     }
+    if (choice == 0) return false;
 
     accusation = suspects[choice - 1];
 
     cout << "\nYou have accused " << accusation << ".\n";
+    return true;
 }
 
 // Check accusation
