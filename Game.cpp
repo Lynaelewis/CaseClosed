@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cstdlib>
+#include "Suspect.h"
 using namespace std;
 namespace {
 const string RESET="\033[0m", GOLD="\033[93m", RED="\033[91m",
@@ -77,7 +78,101 @@ void Game::showSecretFile(){clearScreen();heading("CLASSIFIED: THE CSE 3150 FILE
 void Game::displayInvestigationMenu(){heading("INVESTIGATION / Detective "+detectiveName);option(1,"Interview Suspects");option(2,"Investigate Locations");option(3,"Review Evidence");option(4,"Make an Accusation");option(5,"Return to Main Menu");}
 void Game::startGame(){clearScreen();if(!identifyDetective())return;investigating=true;showIntroduction();while(running&&investigating){displayInvestigationMenu();switch(getChoice(1,5)){case 1:interviewSuspects();break;case 2:investigateLocations();break;case 3:reviewEvidence();break;case 4:makeAccusation();break;case 5:investigating=false;break;case -1:investigating=false;running=false;break;}}}
 // Integration points: replace these bodies with teammates' actual interfaces.
-void Game::interviewSuspects(){cout<<"\nOpening suspect interviews...\n";}
+void Game::interviewSuspects() {
+    cout<<"\nOpening suspect interviews...\n";
+    vector<Suspect> suspects = {
+    
+        // SUSPECT 1: VICTOR HALE
+        Suspect("Victor Hale", "Gallery Owner",
+            "A wealthy businessman who owns the private art gallery.",
+            "I was in my office reviewing financial documents. I have a business to run, Detective. I can't spend every evening watching diamonds.",
+            {
+                "Steal my own diamond? Please. Do you have any idea how much this gallery is worth? I built this place from nothing. I wouldn't risk everything over one missing piece of jewelry.",
+                "Actually, yes. The security system has been unreliable lately. I've complained about it several times. Quite frankly, I'm beginning to wonder what I'm paying the maintenance staff for.",
+                "Daniel was supposed to inspect the security panel that evening. I specifically remember approving the maintenance request. If something went wrong, I'd suggest you start there."
+            }),
+
+        // SUSPECT 2: CLARA BENNETT
+        Suspect("Clara Bennett", "Art Curator",
+            "A perfectionist responsible for organizing and maintaining the gallery's artwork.",
+            "I was preparing the gallery for the upcoming exhibition. Honestly, Detective, I had enough to worry about without a diamond disappearing.",
+            {
+                "I was arranging the paintings. Every piece has a specific place, and I take my job very seriously. I wouldn't risk my reputation by stealing from the gallery.",
+                "I heard a strange noise coming from the exhibition room. At first, I thought someone had knocked over a display. I went to check, but everything looked perfectly normal. Almost too normal, actually.",
+                "I did see Daniel near the diamond display earlier. He said he was checking something with the lighting, but I didn't think much of it at the time."
+            }),
+
+        // SUSPECT 3: MARCUS REED
+        Suspect("Marcus Reed", "Security Guard",
+            "A cautious security guard responsible for monitoring the gallery.",
+            "I was doing my rounds. You know, the usual. Checking doors, watching cameras, making sure nobody does anything stupid.",
+            {
+                "I was monitoring the cameras all evening. Well... most of the evening. There was a brief interruption, but these things happen. Equipment isn't perfect, Detective.",
+                "The footage from the exhibition room disappeared for a few minutes. I reported it, but I was told it was probably a technical issue. I didn't exactly have much of a choice.",
+                "Daniel told me he needed access to the control panel that night. I let him through because, well, he's the technician. I'm supposed to trust the maintenance team, aren't I?"
+            }),
+
+        // SUSPECT 4: EVELYN CROSS
+        Suspect("Evelyn Cross", "Art Collector",
+            "A wealthy and outspoken collector who had been trying to purchase the diamond.",
+            "I was speaking with another guest. I hardly think attending an exhibition makes me a criminal, Detective.",
+            {
+                "Yes, I wanted the diamond. It's an extraordinary piece. But wanting something and stealing it are two very different things. I can afford to buy it, thank you very much.",
+                "I did notice someone near the display shortly before it disappeared. I couldn't see their face clearly, but they seemed to know exactly where they were going.",
+                "I remember seeing Daniel carrying a toolbox that evening. He looked rather rushed. I assumed he was fixing something, although apparently he wasn't very successful."
+            }),
+
+        // SUSPECT 5: DANIEL BROOKS
+        Suspect("Daniel Brooks", "Technician",
+            "A quiet technician responsible for maintaining the gallery's security systems.",
+            "I was repairing a faulty security panel. That's literally my job. If something breaks, I'm the person they call.",
+            {
+                "I already explained that I was working on the security panel. I don't know why everyone keeps asking me about the diamond. I'm a technician, not a jewel thief.",
+                "The cameras malfunction sometimes. It's an old system. If footage disappeared, that's unfortunate, but it doesn't mean someone deliberately caused it.",
+                "I finished my repairs and left the control room. I didn't go anywhere near the diamond display. I really don't have anything else to add."
+            })
+    };
+
+    while (true) {
+
+        cout << "\n__________SUSPECT INTERVIEWS__________\n";
+
+        for (int i = 0; i < static_cast<int>(suspects.size()); i++) {
+            cout << i + 1 << ". " << suspects[i].getName() << endl;
+        }
+
+        cout << "6. Return to Investigation Menu\n";
+
+        int choice = getChoice(1, 6);
+
+        if (choice == -1 || choice == 6) {
+            break;
+        }
+
+        Suspect& selected = suspects[choice - 1];
+
+        selected.displaySuspect();
+        selected.introduceSuspect();
+
+        while (true) {
+
+            cout << "\nWhat would you like to ask?\n";
+            cout << "1. Ask about the night of the theft\n";
+            cout << "2. Ask if they noticed anything suspicious\n";
+            cout << "3. Ask for additional information. Grill them!\n";
+            cout << "4. End interview\n";
+
+            int question = getChoice(1, 4);
+
+            if (question == -1 || question == 4) {
+                break;
+            }
+
+            selected.answerQuestion(question);
+        }
+    }
+}
+
 void Game::investigateLocations(){cout<<"\nOpening available locations...\n";}
 void Game::reviewEvidence(){cout<<"\nOpening collected evidence...\n";}
 void Game::makeAccusation(){cout<<"\nAre you ready to make your accusation?\n";option(1,"Yes");option(2,"Not yet");int choice=getChoice(1,2);if(choice==1){cout<<"Opening final accusation system...\n"; // End investigation only after teammate's accusation completes.
