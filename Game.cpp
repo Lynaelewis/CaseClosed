@@ -155,21 +155,27 @@ void Game::interviewSuspects() {
         selected.introduceSuspect();
 
         while (true) {
+            cout << "\n1. Ask about the diamond";
+            cout << "\n2. Ask about the security system";
+            cout << "\n3. Ask about the night of the theft";
+            cout << "\n4. Ask a follow-up question";
+            cout << "\n5. End interview";
+            
 
-            cout << "\nWhat would you like to ask?\n";
-            cout << "1. Ask about the night of the theft\n";
-            cout << "2. Ask if they noticed anything suspicious\n";
-            cout << "3. Ask for additional information. Grill them!\n";
-            cout << "4. End interview\n";
+            int question = getChoice(1, 5);
 
-            int question = getChoice(1, 4);
-
-            if (question == -1 || question == 4) {
-                break;
+            if (question >= 1 && question <= 3) {
+                suspects[choice - 1].answerQuestion(question);
             }
+            else if (question == 4) {
+                cout << "\nFOLLOW-UP QUESTIONS";
+                cout << "\n1. Ask about the missing camera footage";
+                cout << "\n2. Ask about Daniel's access to the control room";
 
-            selected.answerQuestion(question);
-        }
+                int followUp = getChoice(1, 2);
+
+                suspects[choice - 1].askFollowUp(followUp);
+            }
     }
 }
 
