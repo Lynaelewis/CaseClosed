@@ -66,12 +66,12 @@ void Suspect::askFollowUp(int question) {
     else if (name == "Daniel Brooks") {
 
         if (question == 1) {
-            cout << "\nDaniel: I was authorized to access the security panel. "
-                 << "That doesn't mean I did anything wrong." << endl;
-        }
-        else if (question == 2) {
             cout << "\nDaniel: I don't know anything about missing footage. "
                  << "You should ask Marcus about the cameras." << endl;
+        }
+        else if (question == 2) {
+            cout << "\nDaniel: I was authorized to access the security panel. "
+                 << "That doesn't mean I did anything wrong." << endl;
         }
     }
 
