@@ -1,8 +1,6 @@
-
 #ifndef SUSPECT_H
 #define SUSPECT_H
 
-#include <iostream>
 #include <string>
 #include <vector>
 using namespace std;
@@ -25,7 +23,7 @@ public:
     void answerQuestion(int question);
     void askFollowUp(int question);
 
-    string getName();
+    string getName() const;
 };
 
 #endif
